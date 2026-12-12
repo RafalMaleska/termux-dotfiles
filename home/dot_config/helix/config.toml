@@ -1,0 +1,41 @@
+theme = "catppuccin_mocha"
+
+[editor]
+line-number = "relative"
+mouse = true
+cursorline = true
+bufferline = "multiple"
+color-modes = true
+true-color = true
+auto-format = true
+completion-trigger-len = 1
+idle-timeout = 100
+scrolloff = 3
+
+[editor.soft-wrap]
+enable = true
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.lsp]
+display-messages = true
+display-inlay-hints = true
+
+[editor.indent-guides]
+render = true
+
+[editor.file-picker]
+hidden = false
+
+[editor.statusline]
+left = ["mode", "spinner", "file-base-name", "file-modification-indicator"]
+right = ["diagnostics", "position", "file-type"]
+
+[keys.normal]
+C-s = ":write"
+
+[keys.insert]
+C-s = ["normal_mode", ":write"]

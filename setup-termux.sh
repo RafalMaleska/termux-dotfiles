@@ -1,198 +1,166 @@
 #!/data/data/com.termux/files/usr/bin/bash
+# Native Termux bootstrap. Run from a checkout or as a standalone download.
 set -euo pipefail
 
-DOTFILES_REPO="termux-dotfiles"
-KEY_PATH="$HOME/id_rsa.key"
-SSH_DIR="$HOME/.ssh"
-TARGET_KEY="$SSH_DIR/id_rsa"
-CONFIG_FILE="$SSH_DIR/config"
-
-# 1. Check if GitHub SSH access is already configured in native Termux
-SSH_OUTPUT=""
-if command -v ssh >/dev/null 2>&1 && [[ -f "$TARGET_KEY" ]]; then
-    SSH_OUTPUT=$(ssh -o BatchMode=yes -T git@github.com 2>&1 || true)
-fi
-
-if echo "$SSH_OUTPUT" | grep -q "^Hi "; then
-    echo "GitHub SSH access is already configured. Skipping SSH key setup..."
-else
-    echo "Setting up GitHub SSH access..."
-
-    if [[ ! -f "$KEY_PATH" ]]; then
-        echo "Error: Neither ~/.ssh/id_rsa nor $KEY_PATH was found."
-        echo "Place id_rsa.key in your Termux home folder (~) before running this script."
-        exit 1
-    fi
-
-    if ! command -v ssh >/dev/null 2>&1; then
-        pkg update -y && pkg install -y openssh
-    fi
-
-    mkdir -p "$SSH_DIR"
-    chmod 700 "$SSH_DIR"
-
-    mv "$KEY_PATH" "$TARGET_KEY"
-    chmod 600 "$TARGET_KEY"
-
-    touch "$CONFIG_FILE"
-    chmod 600 "$CONFIG_FILE"
-
-    if ! grep -q "Host github.com" "$CONFIG_FILE"; then
-        cat << 'CONF' >> "$CONFIG_FILE"
-
-Host github.com
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/id_rsa
-  IdentitiesOnly yes
-CONF
-    fi
-
-    ssh-keyscan -t ed25519,rsa github.com >> "$SSH_DIR/known_hosts" 2>/dev/null
-    chmod 644 "$SSH_DIR/known_hosts"
-
-    SSH_OUTPUT=$(ssh -T git@github.com 2>&1 || true)
-fi
-
-# 2. Extract GitHub username from SSH output
-echo "$SSH_OUTPUT"
-GITHUB_USER=$(echo "$SSH_OUTPUT" | sed -n 's/^Hi \([^!]*\)!.*/\1/p')
-
-if [[ -z "$GITHUB_USER" ]]; then
-    echo "Error: Could not detect GitHub username from SSH output. Check your SSH key."
-    exit 1
-fi
-
-echo "Detected GitHub user: $GITHUB_USER"
-
-# 3. Install minimal native Termux packages + proot-distro Debian
-echo "Updating native Termux and installing proot-distro..."
-pkg update -y && pkg upgrade -y
-pkg install -y openssh proot-distro termux-api curl jq
-
-if [[ ! -d "$PREFIX/var/lib/proot-distro/installed-rootfs/debian" ]]; then
-    echo "Installing Debian via proot-distro..."
-    proot-distro install debian
-else
-    echo "Debian rootfs already installed. Skipping install..."
-fi
-
-# 4. Run full Linux environment setup inside Debian (apt, chezmoi, LazyVim, mise, repos)
-echo "Configuring Debian environment inside proot-distro..."
-proot-distro login debian --shared-tmp -- env GITHUB_USER="$GITHUB_USER" DOTFILES_REPO="$DOTFILES_REPO" TERMUX_HOME="$HOME" bash -euo pipefail << 'DEBIAN_SETUP'
-
-# 4a. Install base Linux tools
-apt-get update && apt-get upgrade -y
-apt-get install -y git curl jq fzf ripgrep fd-find tmux neovim openssh-client ca-certificates unzip xz-utils build-essential
-
-# 4b. Copy SSH keys & config from Termux home into Debian home
-mkdir -p "$HOME/.ssh"
-chmod 700 "$HOME/.ssh"
-cp -f "$TERMUX_HOME/.ssh/id_rsa" "$HOME/.ssh/id_rsa"
-cp -f "$TERMUX_HOME/.ssh/config" "$HOME/.ssh/config"
-cp -f "$TERMUX_HOME/.ssh/known_hosts" "$HOME/.ssh/known_hosts"
-chmod 600 "$HOME/.ssh/id_rsa" "$HOME/.ssh/config"
-chmod 644 "$HOME/.ssh/known_hosts"
-
-# 4c. Configure Git identity automatically
-USER_JSON=$(curl -fsSL "https://api.github.com/users/${GITHUB_USER}")
-GIT_ID=$(echo "$USER_JSON" | jq -r '.id')
-GIT_NAME=$(echo "$USER_JSON" | jq -r '.name // .login')
-GIT_EMAIL="${GIT_ID}+${GITHUB_USER}@users.noreply.github.com"
-
-git config --global user.name "$GIT_NAME"
-git config --global user.email "$GIT_EMAIL"
-git config --global init.defaultBranch main
-git config --global push.autoSetupRemote true
-git config --global pull.rebase false
-
-# 4d. Install Starship, chezmoi, and mise
-if ! command -v starship >/dev/null 2>&1; then
-    curl -sS https://starship.rs/install.sh | sh -s -- -y
-fi
-
-if ! command -v chezmoi >/dev/null 2>&1; then
-    sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin
-fi
-
-if ! command -v mise >/dev/null 2>&1; then
-    curl https://mise.run | sh
-fi
+repo=termux-dotfiles
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 export PATH="$HOME/.local/bin:$PATH"
+mkdir -p "$HOME/.local/bin"
+cd "$HOME"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
 
-# 4e. Apply dotfiles via chezmoi over SSH
-echo "Applying dotfiles from git@github.com:${GITHUB_USER}/${DOTFILES_REPO}.git..."
-chezmoi init --apply "git@github.com:${GITHUB_USER}/${DOTFILES_REPO}.git"
+warn() { printf 'Warning: %s\n' "$*" >&2; }
+die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+download() { curl -fsSL --retry 2 --connect-timeout 15 "$@"; }
 
-# 4f. Install all DevOps & Kubernetes tools declared in ~/.config/mise/config.toml
-echo "Installing DevOps tools via mise (linux-arm64)..."
-mise install
+install_packages() {
+    pkg update -y
+    pkg upgrade -y
+    pkg install -y openssh git curl jq chezmoi helix tar gzip coreutils findutils
+    local p
+    for p in neovim ripgrep fd fzf clang make nodejs npm lazygit starship tmux \
+             xz-utils unzip ruff lua-language-server mise; do
+        if [[ $(dpkg-query -W -f='${Status}' "$p" 2>/dev/null) != 'install ok installed' ]]; then
+            pkg install -y "$p" || warn "Could not install $p"
+        fi
+    done
+}
 
-# 4g. Install LazyVim if not already installed
-if [[ ! -f "$HOME/.config/nvim/lua/config/lazy.lua" ]]; then
-    echo "Installing LazyVim starter configuration..."
-    rm -rf "$HOME/.config/nvim"
-    git clone https://github.com/LazyVim/starter "$HOME/.config/nvim"
-    rm -rf "$HOME/.config/nvim/.git"
-fi
+github_login() {
+    # GitHub returns exit status 1 even after successful SSH authentication.
+    local output
+    output=$(ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 "$@" -T git@github.com 2>&1 || true)
+    github_user=$(sed -n 's/^Hi \([a-zA-Z0-9-]*\)!.*/\1/p' <<<"$output")
+    [[ -n $github_user ]] || printf '%s\n' "$output" >&2
+}
 
-# 4h. Clone all GitHub repositories into ~/projects/GitHub.com/<username>/
-PROJECTS_DIR="$HOME/projects/GitHub.com/$GITHUB_USER"
-mkdir -p "$PROJECTS_DIR"
-cd "$PROJECTS_DIR"
-
-REPOS=$(curl -fsSL "https://api.github.com/users/${GITHUB_USER}/repos?per_page=100" | jq -r '.[].ssh_url')
-for REPO_URL in $REPOS; do
-    REPO_NAME=$(basename "$REPO_URL" .git)
-    if [[ ! -d "$PROJECTS_DIR/$REPO_NAME" ]]; then
-        echo "Cloning $REPO_NAME..."
-        git clone "$REPO_URL"
-    else
-        echo "Skipping $REPO_NAME (already exists)."
+configure_git() {
+    local profile name id
+    github_login -o BatchMode=yes
+    if [[ -z $github_user ]]; then
+        if [[ -f id_rsa.key && ! -e .ssh/id_rsa && ! -L .ssh/id_rsa ]]; then
+            mkdir -p .ssh
+            chmod 700 .ssh
+            chmod 600 id_rsa.key
+            mv -n id_rsa.key .ssh/id_rsa
+        fi
+        github_login
     fi
-done
+    [[ -n $github_user ]] || die 'Check ssh -T git@github.com or provide ~/id_rsa.key. Existing keys are never replaced.'
+    printf 'GitHub: %s\n' "$github_user"
+    profile=$(download "https://api.github.com/users/$github_user")
+    name=$(jq -er '.name // .login' <<<"$profile")
+    id=$(jq -er '.id | numbers' <<<"$profile")
+    git config --global user.name "$name"
+    git config --global user.email "$id+$github_user@users.noreply.github.com"
+    git config --global init.defaultBranch main
+    git config --global push.autoSetupRemote true
+    git config --global pull.rebase false
+}
 
-# 4i. Ensure Debian ~/.bashrc activates Starship, fzf, and mise
-touch "$HOME/.bashrc"
-if ! grep -q "mise activate bash" "$HOME/.bashrc"; then
-    cat << 'BASHRC' >> "$HOME/.bashrc"
+apply_dotfiles() {
+    local source="$projects/$repo"
+    if [[ -f $script_dir/.chezmoiroot && -f $script_dir/home/dot_bashrc ]]; then
+        source=$script_dir
+    elif [[ ! -d $source ]]; then
+        git clone "git@github.com:$github_user/$repo.git" "$source"
+    fi
+    [[ -f $source/.chezmoiroot ]] || die "Expected a dotfiles checkout in $source"
+    printf 'Applying dotfiles from %s\n' "$source"
+    chezmoi --source "$source" apply
+}
 
-export PATH="$HOME/.local/bin:$PATH"
-if command -v mise >/dev/null 2>&1; then
-    eval "$(mise activate bash)"
+install_opencode() {
+    local url=https://raw.githubusercontent.com/Spectra010s/opencode-termux/v2.2.5/install.sh
+    if ! opencode --version 2>/dev/null; then
+        # The Android installer checks the architecture, SDK and release checksums.
+        local sha=fd706ed6afebf4b01f1e7a1a42e7b54f0811800ede009ff5c420a69fe9204bbb
+        download "$url" -o "$tmp/install.sh" || return 1
+        printf '%s  %s\n' "$sha" "$tmp/install.sh" | sha256sum -c - || return 1
+        sh "$tmp/install.sh" || return 1
+        hash -r
+        opencode --version || return 1
+    fi
+}
+
+configure_opencode() {
+    local dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode" config staged model=${OPENCODE_MODEL:-}
+    config="$dir/opencode.json"
+    # Only migrate the empty override from older bootstraps. Leave custom keys alone.
+    if [[ -L $config || -f $dir/opencode.jsonc ]]; then
+        warn "Review OpenRouter settings manually in $dir (symlink or JSONC)"
+    elif [[ -f $config ]]; then
+        staged=$(mktemp "$dir/.opencode.XXXXXX")
+        if ! jq -s --arg model "$model" '
+            def empty_override:
+                . == "" or (. == "{env:OPENROUTER_API_KEY}" and (env.OPENROUTER_API_KEY // "") == "");
+            if length == 1 and (.[0] | type == "object") then .[0] else error("Invalid config") end
+            | . as $old
+            | if $model != "" then .model = $model else . end
+            | if (.provider.openrouter.options.apiKey | empty_override) then
+                del(.provider.openrouter.options.apiKey)
+                | if .provider.openrouter.options == {} then del(.provider.openrouter.options) else . end
+                | if .provider.openrouter == {} then del(.provider.openrouter) else . end
+                | if .provider == {} then del(.provider) else . end
+              else . end
+            | select(. != $old)' "$config" > "$staged"; then
+            warn "Review $config manually (expected a single JSON object)"
+            rm -f "$staged"
+        elif [[ -s $staged ]]; then
+            mv "$staged" "$config"
+        else
+            rm -f "$staged"
+        fi
+    elif [[ -n $model ]]; then
+        mkdir -p "$dir"
+        jq -n --arg model "$model" '{"$schema":"https://opencode.ai/config.json", model:$model}' > "$config"
+    fi
+    printf 'First use: opencode auth login (choose OpenRouter), then /models in OpenCode.\n'
+}
+
+install_font() {
+    local font=${NERD_FONT:-JetBrainsMono} file
+    [[ ! -e .termux/font.ttf ]] || return 0
+    download "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/$font.tar.xz" -o "$tmp/font.tar.xz" || return 1
+    tar -xJf "$tmp/font.tar.xz" -C "$tmp" || return 1
+    file=$(find "$tmp" -name '*NerdFontMono-Regular.ttf' -print -quit)
+    [[ -n $file ]] || file=$(find "$tmp" -name '*NerdFont-Regular.ttf' -print -quit)
+    [[ -n $file ]] && install -Dm644 "$file" .termux/font.ttf
+}
+
+clone_repos() {
+    local page=1 data names name
+    while true; do
+        data=$(download "https://api.github.com/users/$github_user/repos?type=owner&per_page=100&page=$page") || return 1
+        names=$(jq -r '.[].name' <<<"$data") || return 1
+        while IFS= read -r name; do
+            [[ -n $name && ! -e $projects/$name ]] || continue
+            git clone "git@github.com:$github_user/$name.git" "$projects/$name" </dev/null || warn "Could not clone $name"
+        done <<<"$names"
+        [[ $(jq length <<<"$data") == 100 ]] || break
+        ((page+=1))
+    done
+}
+
+install_packages
+configure_git
+projects="$HOME/projects/GitHub.com/$github_user"
+mkdir -p "$projects"
+apply_dotfiles
+if install_opencode; then
+    configure_opencode
+else
+    warn 'OpenCode unavailable. Check Android 9+, aarch64 and free space, then rerun.'
 fi
-if command -v starship >/dev/null 2>&1; then
-    eval "$(starship init bash)"
+if [[ -f .config/mise/config.toml ]]; then
+    mise install || warn 'Some mise tools may require glibc. Prefer native Termux packages.'
 fi
-if command -v fzf >/dev/null 2>&1; then
-    eval "$(fzf --bash)"
+npm install -g bash-language-server yaml-language-server typescript typescript-language-server \
+    vscode-langservers-extracted || warn 'Check language servers with hx --health'
+install_font || warn 'Could not install Nerd Font'
+termux-reload-settings || warn 'Reopen Termux to reload settings'
+if [[ ${CLONE_REPOS:-1} == 1 ]]; then
+    clone_repos || warn 'Could not finish listing GitHub repositories'
 fi
-BASHRC
-fi
-
-DEBIAN_SETUP
-
-# 5. Apply Termux desktop properties (shortcuts & extra-keys) in native Termux
-mkdir -p "$HOME/.termux"
-cat << 'PROPS' > "$HOME/.termux/termux.properties"
-shortcut.create-session = ctrl + t
-shortcut.next-session = ctrl + tab
-shortcut.previous-session = ctrl + shift + tab
-shortcut.rename-session = ctrl + n
-extra-keys = [['ESC','TAB','CTRL','ALT','-','/','UP','DOWN','LEFT','RIGHT']]
-PROPS
-termux-reload-settings || true
-
-# 6. Auto-enter Debian whenever Termux opens
-touch "$HOME/.bashrc"
-if ! grep -q "proot-distro login debian" "$HOME/.bashrc"; then
-    cat << 'AUTO_DEBIAN' >> "$HOME/.bashrc"
-
-# Auto-launch Debian proot environment on interactive Termux start
-if [[ $- == *i* ]] && command -v proot-distro >/dev/null 2>&1; then
-    exec proot-distro login debian --shared-tmp
-fi
-AUTO_DEBIAN
-fi
-
-echo "Setup complete! Restart Termux (or run 'proot-distro login debian') to enter your Linux DevOps environment."
+printf 'Setup complete. Start a new shell with exec bash -l, then try proj and hx.\n'

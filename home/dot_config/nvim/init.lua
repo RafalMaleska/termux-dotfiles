@@ -12,16 +12,17 @@ vim.opt.splitright = true
 vim.opt.splitbelow = true
 
 -- Sync yank/paste with Android desktop clipboard (requires Termux:API app + termux-api pkg)
-vim.opt.clipboard = "unnamedplus"
+if vim.fn.executable("termux-clipboard-set") == 1 then
+  vim.opt.clipboard = "unnamedplus"
+end
 
 -- Keep undo history even after closing and reopening a file
 vim.opt.undofile = true
 
--- Disable swap files (avoids "Swap file already exists" warnings on mobile/Termux)
-vim.opt.swapfile = false
+-- Keep recovery files in Neovim's state directory if Android kills the app.
+vim.opt.swapfile = true
 
--- Keep 8 lines visible above/below the cursor when scrolling
-vim.opt.scrolloff = 8
+vim.opt.scrolloff = 3
 
 -- Highlight the line your cursor is currently on
 vim.opt.cursorline = true

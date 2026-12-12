@@ -1,100 +1,114 @@
-# Termux Desktop Dotfiles & Setup
+# Termux · phone to desktop
 
-Automated bootstrap for a **Termux** development environment on **Android Desktop** (DeX / Desktop Mode). Installs **Git**, **OpenSSH**, **Neovim (LazyVim)**, **Starship**, **tmux**, **fzf**, **kubectl**, **kubie**, and **chezmoi**, configures GitHub SSH & Git identity, applies your dotfiles, and clones all of your GitHub repositories into `~/projects/GitHub.com/<username>/`.
+Native Android development in Bash. Pick a repository with `proj`, keep a shell
+and editor together with `t`, and launch OpenCode with `oc`. The same setup works
+on a touchscreen or with a keyboard and mouse on DeX.
 
----
+## Install
 
-## 1. Install Termux & Companion Apps on Android
+1. Install [Termux from F-Droid](https://f-droid.org/packages/com.termux/).
+   Keep projects under Termux home so Git, symlinks and executables work.
+2. Set up [GitHub SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh).
+   The script accepts existing SSH identities or imports `~/id_rsa.key` when
+   `~/.ssh/id_rsa` is absent. For a new phone you can generate a dedicated key:
 
-Install from **F-Droid** or **GitHub Releases** (do **not** use the outdated Google Play Store version):
-* [Termux on F-Droid](https://f-droid.org/packages/com.termux/)
-* [Termux:API on F-Droid](https://f-droid.org/packages/com.termux.api/) *(Required so Neovim yanks/pastes sync with the Android desktop clipboard)*
-
----
-
-## 2. Android OS & Developer Options (Recommended for Desktop)
-
-To prevent Android from killing background terminal processes or Neovim LSP servers while you work in other desktop windows:
-
-1. **Disable Child Process Restrictions (Android 14+):**
-   * Open Android **Settings → About phone** and tap **Build number** 7 times to unlock Developer Options.
-   * Go to **Settings → System → Developer options** and enable **Disable child process restrictions** (reboot once after enabling).
-2. **Unrestricted Battery:**
-   * Go to **Settings → Apps → Termux → Battery** and select **Unrestricted**.
-
----
-
-## 3. Place Your SSH Private Key in Termux Home
-
-Copy your `id_rsa.key` file into Termux's home directory (`~`). If it is in your Android `Downloads` folder:
-
-```bash
-termux-setup-storage
-cp ~/storage/downloads/id_rsa.key ~/id_rsa.key
-```
-
----
-
-## 4. Create and Run `setup-termux.sh`
-
-1. Open a new script file in `vi`:
    ```bash
-   vi ~/setup-termux.sh
+   pkg update && pkg install git openssh
+   ssh-keygen -t ed25519
+   cat ~/.ssh/id_ed25519.pub
    ```
-2. Press **`i`** to enter Insert mode, copy [`setup-termux.sh`](./setup-termux.sh) from this repository, tap and hold the Termux screen, and select **Paste**.
-3. Save and exit `vi`:
-   * Press **`ESC`**, type `:wq`, and press **`Enter`**.
-4. Run the setup script:
+
+   Add the **public** line to [GitHub SSH keys](https://github.com/settings/keys).
+   Check `ssh -T git@github.com` for the `Hi username!` greeting.
+3. From this checkout, run:
+
    ```bash
+   bash setup-termux.sh
+   exec bash -l
+   ```
+
+   To start without a checkout, download the script instead. It clones
+   `termux-dotfiles` from the detected GitHub account, so fork this repo first
+   if you're using a different account.
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/RafalMaleska/termux-dotfiles/main/setup-termux.sh -o ~/setup-termux.sh
    bash ~/setup-termux.sh
-   ```
-5. Reload your shell and initialize Neovim plugins:
-   ```bash
-   source ~/.bashrc
-   nvim
+   exec bash -l
    ```
 
----
+Setup upgrades Termux packages, sets global Git identity from your GitHub profile
+and no-reply address, applies `home/` with chezmoi, installs language servers and
+JetBrains Mono Nerd Font, and clones missing public repos into
+`~/projects/GitHub.com/<owner>/`. Existing repositories and fonts are skipped.
+For limited storage or mobile data, run `CLONE_REPOS=0 bash setup-termux.sh`.
+Select another Nerd Fonts archive with `NERD_FONT=FiraCode` on first install.
 
-## 5. Managing Dotfiles with `chezmoi`
+**Coming from Debian/proot?** Run setup in native Termux. If your old Bash
+startup file launches Debian automatically, remove that `exec proot-distro`
+line first. Save personal shell settings in `~/.bashrc.local` and review
+chezmoi's prompts for existing files, including `~/.termux/termux.properties`.
+Commit or copy local work from Debian separately; cloning only retrieves GitHub content.
 
-This repository uses [`chezmoi`](https://www.chezmoi.io/) with `.chezmoiroot` set to `home/`, meaning files inside `home/` map directly to `~/` (`dot_bashrc` → `~/.bashrc`, `dot_config/` → `~/.config/`).
+## OpenCode on Android
 
-### Pull and apply updates from GitHub
-When you edit dotfiles on another machine or on GitHub.com, update your Termux environment with:
+Setup checks `opencode --version` before installing the pinned
+[community Android build](https://github.com/Spectra010s/opencode-termux/tree/v2.2.5)
+in `~/.local/bin`. The installer requires ARM64 Android 9+ and room to unpack
+the release. Setup checks the installer digest; the installer verifies the archive and binary.
+
 ```bash
-chezmoi update
+opencode auth login    # select OpenRouter once
+proj                   # pick a repository
+oc                     # use /models to select a model
 ```
 
-### Edit a config file and push changes back to GitHub
-1. Edit a managed dotfile (or add a new one):
-   ```bash
-   chezmoi edit ~/.bashrc
-   # OR after editing ~/.bashrc directly:
-   chezmoi re-add ~/.bashrc
-   ```
-2. Preview changes and apply them locally:
-   ```bash
-   chezmoi diff
-   chezmoi apply
-   ```
-3. Commit and push to your `termux-dotfiles` repository:
-   ```bash
-   chezmoi cd
-   git add .
-   git commit -m "Update dotfiles"
-   git push
-   exit
-   ```
+For a smaller interface try `opencode mini`. OpenCode manages credentials locally.
+To set a default, pass `OPENCODE_MODEL=openrouter/<vendor>/<model>` (replace both
+placeholders) when running setup. Otherwise your existing model is preserved.
+Setup removes empty legacy OpenRouter overrides from plain `opencode.json`.
+For JSONC or symlinked configs, review empty `apiKey` overrides manually if you
+see “Missing Authentication header”.
 
----
+If `opencode` isn't found, try `~/.local/bin/opencode --version` and reload Bash.
+Check `opencode service status` and `opencode api get /api/info` for service issues.
 
-## 6. Quick Desktop Cheatsheet
+## Daily shortcuts
 
-* **`Ctrl + R`:** Fuzzy-search command history (`fzf`)
-* **`Ctrl + T` (Termux):** Open a new terminal tab (`Ctrl + Tab` to switch tabs)
-* **`Ctrl + Alt + C` / `Ctrl + Alt + V`:** Copy / Paste in Termux on a physical keyboard
-* **`t`:** Start or re-attach to a mouse-enabled `tmux` session
-* **`Space` (in Neovim):** Open the interactive shortcut menu (`Space + e` for file tree, `Space + Space` to find files)
-* **`kc` / `kcn`:** Switch Kubernetes context (`kubie ctx`) or namespace (`kubie ns`) interactively
-* **`k` / `kgp`:** `kubectl` shortcuts (`k get pods`, `k logs -f`, etc.)
+| Action | Keys or command |
+| --- | --- |
+| Pick a project / jump directly | `proj` / `proj owner/repo` |
+| Open Helix / Neovim / Lazygit | `v` / `nv` / `lg` |
+| Find file / search project / save in Helix | `Space f` / `Space /` / `Ctrl+S` |
+| Bash history / files / directories | `Ctrl+R` / `Ctrl+T` / `Alt+C` |
+| Start or reattach tmux | `t` |
+| Split side by side / stacked | `Ctrl+B` then `\|` / `-` |
+| Zoom pane / new window / detach | `Ctrl+B` then `z` / `c` / `d` |
+| Termux new / next / previous / rename session | `Ctrl+Alt` plus `C` / `N` / `P` / `R` |
+
+On a phone, use stacked panes and zoom the editor while typing. tmux keeps
+detached sessions while its server is alive. Android can still stop background
+processes. For Neovim clipboard integration, install the matching
+[Termux:API app](https://f-droid.org/packages/com.termux.api/) and `pkg install termux-api`.
+
+Use `hx --health` or `hx --health typescript` to check editor support. Native
+packages provide clangd, Ruff and Lua language tooling; npm supplies Bash, YAML,
+TypeScript and web language servers. If `~/.config/mise/config.toml` exists,
+setup runs `mise install`. Prefer `pkg` for binaries that require a Linux libc.
+
+## Update from this checkout
+
+The bootstrap uses this checkout directly, even if you have a separate default
+chezmoi source. `.chezmoiroot` maps `home/dot_bashrc` to `~/.bashrc`, etc.
+Run these from the repository root to preview and apply changes:
+
+```bash
+git pull --ff-only
+chezmoi --source "$PWD" diff
+chezmoi --source "$PWD" apply
+termux-reload-settings
+exec bash -l
+```
+
+Edit files under `home/` and commit them here. For an existing tmux server,
+reload with `tmux source-file ~/.tmux.conf`. Rerun setup for package changes.

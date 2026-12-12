@@ -1,12 +1,15 @@
-add_newline = true
-format = "$directory$git_branch$git_status$kubernetes$python$nodejs$rust$golang$cmd_duration$line_break$character"
+add_newline = false
+format = "$directory$git_branch$git_status$kubernetes$cmd_duration$line_break$character"
 
 [directory]
-truncation_length = 4
-truncate_to_repo = false
+truncation_length = 2
+style = "bold #89b4fa"
 
 [git_branch]
 symbol = " "
+format = "[$symbol$branch]($style) "
+style = "bold #cba6f7"
+truncation_length = 16
 
 [kubernetes]
 disabled = false

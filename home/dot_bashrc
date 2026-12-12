@@ -1,3 +1,17 @@
+# The Android OpenCode installer puts the executable here.
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+[[ $- == *i* ]] || return
+
+# Let Ctrl+S reach Helix instead of pausing terminal output.
+[[ ! -t 0 ]] || stty -ixon
+export COLORTERM=truecolor
+if command -v mise >/dev/null 2>&1; then
+    eval "$(mise activate bash)"
+fi
+
 # --- Prompt & Fuzzy Search ---
 if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
@@ -5,27 +19,41 @@ fi
 
 # Enables fuzzy Ctrl+R history search, Ctrl+T file search, and Alt+C cd
 if command -v fzf >/dev/null 2>&1; then
+    export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border=rounded'
     eval "$(fzf --bash)"
 fi
 
 # Keep deep, deduplicated bash history for Ctrl+R
 export HISTSIZE=50000
 export HISTFILESIZE=100000
-export HISTCONTROL=ignoredups:erasedups
+export HISTCONTROL=ignoreboth:erasedups
 shopt -s histappend
 
 # --- Editor & Tools ---
-export EDITOR="nvim"
-export VISUAL="nvim"
+export EDITOR=hx
+export VISUAL="$EDITOR"
 
 # --- General & Navigation Aliases ---
-alias v="nvim"
+alias v='"$EDITOR"'
+alias nv=nvim
+alias oc=opencode
+alias lg=lazygit
 alias t="tmux new-session -A -s main"
 alias ll="ls -la --color=auto"
 alias la="ls -A --color=auto"
 alias ..="cd .."
 alias ...="cd ../.."
-alias proj="cd ~/projects/GitHub.com/*"
+proj() {
+    local root="$HOME/projects/GitHub.com" target=${1:-}
+    if [[ -z $target ]]; then
+        if ! command -v fzf >/dev/null; then
+            cd -- "$root" || return
+            return
+        fi
+        target=$(cd -- "$root" && find . -mindepth 2 -maxdepth 2 -type d -printf '%P\n' | sort | fzf --prompt='repo > ') || return
+    fi
+    cd -- "$root/$target" || return
+}
 alias reload="source ~/.bashrc"
 
 # --- Git Aliases ---
@@ -67,7 +95,7 @@ elif command -v kubectx >/dev/null 2>&1; then
     alias kcn="kubens"
 fi
 
-# Activate mise (adds kubectl, kubie, terraform, flux, etc. to PATH)
-if command -v mise >/dev/null 2>&1; then
-    eval "$(mise activate bash)"
+# Device-specific overrides stay outside the dotfiles repository.
+if [[ -r ~/.bashrc.local ]]; then
+    source ~/.bashrc.local
 fi
