@@ -73,6 +73,28 @@ see “Missing Authentication header”.
 If `opencode` isn't found, try `~/.local/bin/opencode --version` and reload Bash.
 Check `opencode service status` and `opencode api get /api/info` for service issues.
 
+### Token-saving commands
+
+Chezmoi fetches the core [Ponytail](https://github.com/DietrichGebert/ponytail)
+and [Caveman](https://github.com/JuliusBrussee/caveman) skills from pinned commits
+and verifies their SHA-256 checksums. OpenCode loads the full instructions on
+demand. For a longer coding session, start with a task like:
+
+```text
+/lean Fix the failing YAML validation and run the relevant checks.
+```
+
+| Command | Use it for |
+| --- | --- |
+| `/ponytail` | The smallest complete change, reusing existing code |
+| `/caveman` | Short answers that preserve technical details |
+| `/lean` | Both skills plus focused file reads and shorter tool output |
+| `/handoff` | A continuation prompt of up to 150 words to paste into a fresh session |
+
+Skills add input tokens when loaded, so a direct question can be cheaper for
+one-off tasks. Say `normal mode` to turn off both styles. `/handoff` only writes
+a summary; start a new session yourself to drop the old context.
+
 ## Neovim workspace
 
 Run `proj` and then `v .` to open the project with a left file explorer and
@@ -100,8 +122,14 @@ bash setup-kubernetes.sh
 exec bash -l
 ```
 
-This installs kubectl, Helm and K9s from Termux packages and a checksum-verified
-Kubie release for ARM64, ARM32 or x86-64. Put a kubeconfig for a reachable
+Termux supplies mise and fzf. Mise installs kubectl, Helm, K9s and Kubie in
+your home directory using `~/.config/mise/conf.d/kubernetes.toml`. The script
+checks each client locally. Tested on ARM64 Termux. To update all four, run
+`mise upgrade kubectl helm k9s kubie` from your home directory. If migrating
+from the older installer, `type -a kubectl helm k9s kubie` shows which copies
+Bash finds first.
+
+Put a kubeconfig for a reachable
 cluster at `~/.kube/config` and run `chmod 600 ~/.kube/config`. Check the API
 server address: `127.0.0.1` on the phone points to the phone itself.
 
