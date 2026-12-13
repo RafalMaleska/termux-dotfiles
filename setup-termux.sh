@@ -20,7 +20,7 @@ install_packages() {
     pkg install -y openssh git curl jq chezmoi helix neovim ripgrep fd fzf tar gzip coreutils findutils
     local p
     for p in clang make nodejs npm lazygit starship tmux \
-             xz-utils unzip ruff lua-language-server mise; do
+             xz-utils unzip ruff lua-language-server mise bun; do
         if [[ $(dpkg-query -W -f='${Status}' "$p" 2>/dev/null) != 'install ok installed' ]]; then
             pkg install -y "$p" || warn "Could not install $p"
         fi
@@ -72,10 +72,10 @@ apply_dotfiles() {
 }
 
 install_opencode() {
-    local url=https://raw.githubusercontent.com/Spectra010s/opencode-termux/v2.2.5/install.sh
+    local url=https://raw.githubusercontent.com/Spectra010s/opencode-termux/v2.4.5/install.sh
     if ! opencode --version 2>/dev/null; then
         # The Android installer checks the architecture, SDK and release checksums.
-        local sha=fd706ed6afebf4b01f1e7a1a42e7b54f0811800ede009ff5c420a69fe9204bbb
+        local sha=2e83f45583d66ec6b35ecfda291d5113f05bfe01eb7547c5a87acc73efc08196
         download "$url" -o "$tmp/install.sh" || return 1
         printf '%s  %s\n' "$sha" "$tmp/install.sh" | sha256sum -c - || return 1
         sh "$tmp/install.sh" || return 1

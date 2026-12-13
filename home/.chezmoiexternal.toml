@@ -21,6 +21,26 @@ type = "file"
 url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/kubernetes.md"
 checksum.sha256 = "616f1a1b863bcf5824d7ef0aad1e4f89d9543c116444dd127b5cd29f2953cd3e"
 
+[".config/opencode/skills/kubernetes/examples/kubernetes/deployment-baseline.yaml"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/examples/kubernetes/deployment-baseline.yaml"
+checksum.sha256 = "59791eb51763ea13c89ab1dc68fe1aca9ad9618e2cf9ea5cdc1ed0da32c8a034"
+
+[".config/opencode/skills/kubernetes/examples/kubernetes/namespace-baseline.yaml"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/examples/kubernetes/namespace-baseline.yaml"
+checksum.sha256 = "0e8d858141626d3325cf401cd689b4bb2d127ef5c1f13e0b80b96fcc1bc67cec"
+
+[".config/opencode/skills/kubernetes/examples/kubernetes/network-policy-default-deny.yaml"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/examples/kubernetes/network-policy-default-deny.yaml"
+checksum.sha256 = "27560cc6d73fe61cd19928c297f449f49f5a94dc7b1e264ab62b3bc30908aef5"
+
+[".config/opencode/skills/kubernetes/examples/kubernetes/pod-disruption-budget.yaml"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/examples/kubernetes/pod-disruption-budget.yaml"
+checksum.sha256 = "043aad95a34c42a4e747d29d3b7f7af47fbac66980e58fe97552926dc1554d83"
+
 [".config/opencode/skills/helmchart/SKILL.md"]
 type = "file"
 url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/helmchart/SKILL.md"
@@ -75,3 +95,88 @@ checksum.sha256 = "29d1ec656e67da8cf3ffb2aa4a75d86c4f0bd4ae0625b1d53acd71697c7b8
 type = "file"
 url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/github-actions.md"
 checksum.sha256 = "a0682d544f38469be1188c091f65e7fca8637ec457bb7f3c8a4b2451d99bdf49"
+
+[".config/opencode/skills/fluxcd/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/fluxcd/SKILL.md"
+checksum.sha256 = "a40ec7b5bb7c54a5e112f429f9a38b6d13439a5e051bda18ad0e81780b621609"
+
+[".config/opencode/skills/fluxcd/references/fluxcd.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd.md"
+checksum.sha256 = "9bda552d62979426322405b607c65817617e28c3504dc4955031f5562c1bf0f1"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-helmrelease.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-helmrelease.md"
+checksum.sha256 = "54c96538a3d021ac06eba6033ce23da5e58df2a74c553e695a2999748adf050f"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-kustomization.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-kustomization.md"
+checksum.sha256 = "3a0b7c8a90507277de3e3a0d962e2147337aea144f8712de71065ae70dd4cd62"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-mcp.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-mcp.md"
+checksum.sha256 = "5afeff18402ed9eb5a577cacf2c763c5298f4652618c560a714cda26efe3a9d3"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-migration.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-migration.md"
+checksum.sha256 = "cd7a16aafca3e939eea7e62338e4988a6025ebc7142c74d151f4241e42146ed1"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-notifications.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-notifications.md"
+checksum.sha256 = "5dcf1550a69e8a64f5e4d95a96668d548b39d5efa51bc277df64e37295a10c45"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-operator.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-operator.md"
+checksum.sha256 = "7299b8e40adc4e7cac77f4fbbce127f1fbc773e34a82699402b1b14e8a450ac0"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-resourcesets.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-resourcesets.md"
+checksum.sha256 = "e450db35cf95dfb4292e8076065401cf4fc7629f789b1e5cb34bae39db9719ce"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-security.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-security.md"
+checksum.sha256 = "8d4dee6d318871fe0fd51d7881d4bdb6972011704006bb4dcfa5441eca08be4d"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-sources.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-sources.md"
+checksum.sha256 = "3505afb8bf5d7329bcf66bb451be42da85ed70aedbb2d07f9d2ccf4f57750aaa"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-terraform.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-terraform.md"
+checksum.sha256 = "8605bb2d62b7e7777e46d5321ceda369dfa5ffa80524e7a1714a41a2225ccfa0"
+
+[".config/opencode/skills/fluxcd/references/fluxcd-troubleshooting.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-troubleshooting.md"
+checksum.sha256 = "3a97da9affd3cb4dcfd34a53d3f6925f0229889b0784dcfe4c9eac41b0165022"
+
+[".config/opencode/skills/checkov/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/checkov/SKILL.md"
+checksum.sha256 = "8bb523b4609f0820f3cfa1648bac4aff75ccd93541ec8e9819ee82d3696fb069"
+
+[".config/opencode/skills/checkov/references/checkov.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/checkov.md"
+checksum.sha256 = "3c4d74fe957cd592e4045beecf20fa7d384109cc872df09b2ff6af793d3038d0"
+
+[".config/opencode/skills/zizmor/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/zizmor/SKILL.md"
+checksum.sha256 = "cb27f211febd1648dd655a7b75066052113e545eae7c5bfb11f65b901af74fb7"
+
+[".config/opencode/skills/zizmor/references/zizmor.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/zizmor.md"
+checksum.sha256 = "ce07874dc68617a38dd9a55c626183a8089075574d134596783d274f7ecfef3f"

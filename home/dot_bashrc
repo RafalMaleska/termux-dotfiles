@@ -107,6 +107,11 @@ alias kpf="kubectl port-forward"
 alias kctx="kubectl config use-context"
 alias kns="kubectl config set-context --current --namespace"
 
+if command -v kubectl >/dev/null 2>&1; then
+    source <(kubectl completion bash)
+    complete -o default -F __start_kubectl k
+fi
+
 # Context & namespace switchers (prefers kubie, falls back to kubectx/kubens)
 if command -v kubie >/dev/null 2>&1; then
     alias kc="kubie ctx"

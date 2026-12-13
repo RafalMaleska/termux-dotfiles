@@ -53,7 +53,7 @@ Commit or copy local work from Debian separately; cloning only retrieves GitHub 
 ## OpenCode on Android
 
 Setup checks `opencode --version` before installing the pinned
-[community Android build](https://github.com/Spectra010s/opencode-termux/tree/v2.2.5)
+[community Android build](https://github.com/Spectra010s/opencode-termux/tree/v2.4.5)
 in `~/.local/bin`. The installer requires ARM64 Android 9+ and room to unpack
 the release. Setup checks the installer digest; the installer verifies the archive and binary.
 
@@ -72,6 +72,22 @@ see “Missing Authentication header”.
 
 If `opencode` isn't found, try `~/.local/bin/opencode --version` and reload Bash.
 Check `opencode service status` and `opencode api get /api/info` for service issues.
+
+### Browser access
+
+OpenCode v2 includes a web UI. Print a one-time pairing link and open it in the
+phone browser:
+
+```bash
+opencode pair
+```
+
+The browser shares sessions with the terminal. For a fixed address, run
+`opencode serve --hostname 0.0.0.0 --port 4096` and open `http://<phone-ip>:4096`
+from another device. The v2 server has no password, so anyone who can reach that
+port controls the agent. Keep it on localhost or a trusted LAN. `opencode pair
+--remote` publishes the server through OpenTunnel, which exposes it to the
+internet.
 
 ### Token-saving commands
 
@@ -97,9 +113,10 @@ a summary; start a new session yourself to drop the old context.
 
 ### Platform engineering skills
 
-Six [platform-skills](https://github.com/nitinjain999/platform-skills) commands
+Nine [platform-skills](https://github.com/nitinjain999/platform-skills) commands
 are fetched at a pinned commit, with a SHA-256 check per file. Each skill keeps
-its reference guide beside `SKILL.md`; the worked examples stay upstream.
+its reference guides beside `SKILL.md`; the Kubernetes baseline examples are
+bundled too, and the other worked examples stay upstream.
 
 | Skill | Use it for |
 | --- | --- |
@@ -107,8 +124,11 @@ its reference guide beside `SKILL.md`; the worked examples stay upstream.
 | `helmchart` | Scaffold, lint and review charts; safe upgrades |
 | `terraform` | Plan review, blast radius, state and IAM risk |
 | `gitops` | Flux or Argo CD reconcile failures, repo audits |
-| `argocd` | Applications, AppProjects, sync policy, rollback |
+| `fluxcd` | Flux resources, HelmRelease, Kustomization, migration |
+| `argocd` (preview) | Applications, AppProjects, sync policy, rollback |
 | `github-actions` | OIDC, SHA pinning, broken workflows |
+| `checkov` | Terraform and manifest policy scans |
+| `zizmor` | GitHub Actions security audit |
 
 OpenCode loads a skill when its description matches the request, or name it:
 "use the kubernetes skill to debug this pod". After editing
@@ -170,7 +190,8 @@ exit                   # leave the Kubie shell
 
 `k` and `h` are shortcuts for `kubectl` and `helm`. Resource aliases follow the
 `kg`/`kd`/`kl` pattern: `kgs`, `kgd`, `kgns`, `kgsec`, `kga`, `kdp`, `kds`,
-`kdd`, `kl`, `klp`, `kex`, `kaf`, `kdf`, `kpf`. For a small lab, run k3s
+`kdd`, `kl`, `klp`, `kex`, `kaf`, `kdf`, `kpf`. Bash completion is loaded for
+`kubectl` and the `k` alias. For a small lab, run k3s
 on a Linux machine and manage it from Termux. Stock unrooted Android generally
 lacks the container runtime and kernel access needed by kind or k3s locally.
 
@@ -183,6 +204,9 @@ lacks the container runtime and kernel access needed by kind or k3s locally.
 | Find file / search project / save in Helix | `Space f` / `Space /` / `Ctrl+S` |
 | Bash history / files / directories | `Ctrl+R` / `Ctrl+T` / `Alt+C` |
 | Start or reattach tmux | `t` |
+| Clear screen / exit shell | `c` / `q` |
+| Print PATH entries / update Termux packages | `path` / `pkgup` |
+| Switch Git branch | `gsw branch` |
 | Split side by side / stacked | `Ctrl+B` then `\|` / `-` |
 | Zoom pane / new window / detach | `Ctrl+B` then `z` / `c` / `d` |
 | Termux new / next / previous / rename session | `Ctrl+Alt` plus `C` / `N` / `P` / `R` |
