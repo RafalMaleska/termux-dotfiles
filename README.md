@@ -95,6 +95,28 @@ Skills add input tokens when loaded, so a direct question can be cheaper for
 one-off tasks. Say `normal mode` to turn off both styles. `/handoff` only writes
 a summary; start a new session yourself to drop the old context.
 
+### Platform engineering skills
+
+Six [platform-skills](https://github.com/nitinjain999/platform-skills) commands
+are fetched at a pinned commit, with a SHA-256 check per file. Each skill keeps
+its reference guide beside `SKILL.md`; the worked examples stay upstream.
+
+| Skill | Use it for |
+| --- | --- |
+| `kubernetes` | Pod failures, RBAC, workload hardening |
+| `helmchart` | Scaffold, lint and review charts; safe upgrades |
+| `terraform` | Plan review, blast radius, state and IAM risk |
+| `gitops` | Flux or Argo CD reconcile failures, repo audits |
+| `argocd` | Applications, AppProjects, sync policy, rollback |
+| `github-actions` | OIDC, SHA pinning, broken workflows |
+
+OpenCode loads a skill when its description matches the request, or name it:
+"use the kubernetes skill to debug this pod". After editing
+`home/.chezmoiexternal.toml`, apply with
+`chezmoi --source "$PWD" apply --refresh-externals`. To update a skill, bump
+the commit in its URL and recompute the checksum. The upstream repository also
+ships `install.sh` for Claude Code, Copilot, Cursor and Codex.
+
 ## Neovim workspace
 
 Run `proj` and then `v .` to open the project with a left file explorer and
@@ -138,12 +160,17 @@ k config get-contexts
 kc                     # pick a context and start a Kubie subshell
 kcn                    # pick a namespace inside Kubie
 kgp                    # pods in this namespace; kgpa for all namespaces
+kge                    # recent events, newest last
+kns default            # switch namespace without kubie
+krolls deploy/api      # watch a rollout; kroll deploy/api restarts it
 hls                    # Helm releases across namespaces
 k9                     # K9s dashboard; :pods then Enter, :q to quit
 exit                   # leave the Kubie shell
 ```
 
-`k` and `h` are shortcuts for `kubectl` and `helm`. For a small lab, run k3s
+`k` and `h` are shortcuts for `kubectl` and `helm`. Resource aliases follow the
+`kg`/`kd`/`kl` pattern: `kgs`, `kgd`, `kgns`, `kgsec`, `kga`, `kdp`, `kds`,
+`kdd`, `kl`, `klp`, `kex`, `kaf`, `kdf`, `kpf`. For a small lab, run k3s
 on a Linux machine and manage it from Termux. Stock unrooted Android generally
 lacks the container runtime and kernel access needed by kind or k3s locally.
 

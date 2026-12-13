@@ -8,3 +8,70 @@ checksum.sha256 = "9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a
 type = "file"
 url = "https://raw.githubusercontent.com/JuliusBrussee/caveman/c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97/skills/caveman/SKILL.md"
 checksum.sha256 = "415d43518f2b1a9498c15a445d4657117b129ee5e81b19454ce348439cc6672b"
+
+# Platform engineering handbook, Apache-2.0, pinned to commit 3a8e526.
+# Each skill keeps its reference guide beside SKILL.md; worked examples stay upstream.
+[".config/opencode/skills/kubernetes/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/kubernetes/SKILL.md"
+checksum.sha256 = "4d03d2af345859f83290c57ebf25db6e5c358b1ec1f39e04e6f5e97f1f6c1cce"
+
+[".config/opencode/skills/kubernetes/references/kubernetes.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/kubernetes.md"
+checksum.sha256 = "616f1a1b863bcf5824d7ef0aad1e4f89d9543c116444dd127b5cd29f2953cd3e"
+
+[".config/opencode/skills/helmchart/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/helmchart/SKILL.md"
+checksum.sha256 = "de37ef73bf8717a67495d624c3a1f5be7c5e6658725ee986b611e66bba0f3802"
+
+[".config/opencode/skills/helmchart/references/helm.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/helm.md"
+checksum.sha256 = "ad8ba6944ee9264012317e62691f4beb5ec0108286ea7e0164483c69e4501871"
+
+[".config/opencode/skills/terraform/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/terraform/SKILL.md"
+checksum.sha256 = "c4ed5e5d22acf1fe8d8d88d8b6477994babdac0d52cd04ec5dbb1b8938f89564"
+
+[".config/opencode/skills/terraform/references/terraform.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/terraform.md"
+checksum.sha256 = "45ce920c5d4796f91802753627ab59cf3caa00ceabdde0fa9a660718496956fb"
+
+[".config/opencode/skills/gitops/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/gitops/SKILL.md"
+checksum.sha256 = "4fbba78a7470564adf7374a5e465cd9440121e3bc6895e9d813a625e8a72b3bb"
+
+[".config/opencode/skills/gitops/references/fluxcd-troubleshooting.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-troubleshooting.md"
+checksum.sha256 = "3a97da9affd3cb4dcfd34a53d3f6925f0229889b0784dcfe4c9eac41b0165022"
+
+[".config/opencode/skills/gitops/references/fluxcd-migration.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/fluxcd-migration.md"
+checksum.sha256 = "cd7a16aafca3e939eea7e62338e4988a6025ebc7142c74d151f4241e42146ed1"
+
+[".config/opencode/skills/argocd/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/argocd/SKILL.md"
+checksum.sha256 = "835a2262118d4794f85e45d5b61f4d960c089a830a3b6c7d0bae65f62050070e"
+
+[".config/opencode/skills/argocd/references/argocd.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/argocd.md"
+checksum.sha256 = "20e5890484179a381fc07d3d62225c07733ace0a2bfce6140f3117d11f4dbae8"
+
+[".config/opencode/skills/github-actions/SKILL.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/skills/github-actions/SKILL.md"
+checksum.sha256 = "29d1ec656e67da8cf3ffb2aa4a75d86c4f0bd4ae0625b1d53acd71697c7b8492"
+
+[".config/opencode/skills/github-actions/references/github-actions.md"]
+type = "file"
+url = "https://raw.githubusercontent.com/nitinjain999/platform-skills/3a8e52688150d4a6988345abe5491675b5f4f4b2/references/github-actions.md"
+checksum.sha256 = "a0682d544f38469be1188c091f65e7fca8637ec457bb7f3c8a4b2451d99bdf49"
