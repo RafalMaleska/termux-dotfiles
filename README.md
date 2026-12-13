@@ -73,12 +73,58 @@ see “Missing Authentication header”.
 If `opencode` isn't found, try `~/.local/bin/opencode --version` and reload Bash.
 Check `opencode service status` and `opencode api get /api/info` for service issues.
 
+## Neovim workspace
+
+Run `proj` and then `v .` to open the project with a left file explorer and
+VS Code's dark theme. The first launch needs internet: Neovim 0.12+ installs
+the theme, icons, nvim-tree, fzf-lua and LSP configs through `vim.pack`.
+Use `v filename` for a full-width edit or `hx` for Helix.
+
+| Action | Keys |
+| --- | --- |
+| Toggle explorer | `Space e` or `Ctrl+B` (tmux uses `Ctrl+B` as its prefix) |
+| Open file or expand folder / explorer help | `Enter` / `g?` |
+| Move between explorer and editor | `Ctrl+W` then `h` or `l`, or tap the pane |
+| Quick open / search project / switch buffer | `Ctrl+P` or `Space f` / `Space /` / `Space b` |
+| Save / quit all windows | `Ctrl+S` or `Space s` / `:qa` |
+
+Use `:checkhealth vim.lsp` to check language servers. To keep Helix as the
+default, add `export EDITOR=hx VISUAL=hx` to `~/.bashrc.local`.
+
+## Kubernetes (optional)
+
+After the main setup, run from this checkout:
+
+```bash
+bash setup-kubernetes.sh
+exec bash -l
+```
+
+This installs kubectl, Helm and K9s from Termux packages and a checksum-verified
+Kubie release for ARM64, ARM32 or x86-64. Put a kubeconfig for a reachable
+cluster at `~/.kube/config` and run `chmod 600 ~/.kube/config`. Check the API
+server address: `127.0.0.1` on the phone points to the phone itself.
+
+```bash
+k config get-contexts
+kc                     # pick a context and start a Kubie subshell
+kcn                    # pick a namespace inside Kubie
+kgp                    # pods in this namespace; kgpa for all namespaces
+hls                    # Helm releases across namespaces
+k9                     # K9s dashboard; :pods then Enter, :q to quit
+exit                   # leave the Kubie shell
+```
+
+`k` and `h` are shortcuts for `kubectl` and `helm`. For a small lab, run k3s
+on a Linux machine and manage it from Termux. Stock unrooted Android generally
+lacks the container runtime and kernel access needed by kind or k3s locally.
+
 ## Daily shortcuts
 
 | Action | Keys or command |
 | --- | --- |
 | Pick a project / jump directly | `proj` / `proj owner/repo` |
-| Open Helix / Neovim / Lazygit | `v` / `nv` / `lg` |
+| Open Neovim / Helix / Lazygit | `v` or `nv` / `hx` / `lg` |
 | Find file / search project / save in Helix | `Space f` / `Space /` / `Ctrl+S` |
 | Bash history / files / directories | `Ctrl+R` / `Ctrl+T` / `Alt+C` |
 | Start or reattach tmux | `t` |

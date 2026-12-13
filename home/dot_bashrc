@@ -5,7 +5,7 @@ case ":$PATH:" in
 esac
 [[ $- == *i* ]] || return
 
-# Let Ctrl+S reach Helix instead of pausing terminal output.
+# Let Ctrl+S reach the editor instead of pausing terminal output.
 [[ ! -t 0 ]] || stty -ixon
 export COLORTERM=truecolor
 if command -v mise >/dev/null 2>&1; then
@@ -30,7 +30,7 @@ export HISTCONTROL=ignoreboth:erasedups
 shopt -s histappend
 
 # --- Editor & Tools ---
-export EDITOR=hx
+export EDITOR=nvim
 export VISUAL="$EDITOR"
 
 # --- General & Navigation Aliases ---
@@ -74,6 +74,8 @@ alias glog="git log --oneline --graph --decorate -n 20"
 # --- Kubernetes (kubectl, helm, kubie/kubectx) Aliases ---
 alias k="kubectl"
 alias h="helm"
+alias k9="k9s"
+alias hls="helm list -A"
 alias kgp="kubectl get pods"
 alias kgpa="kubectl get pods -A"
 alias kgs="kubectl get svc"

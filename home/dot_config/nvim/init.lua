@@ -33,3 +33,64 @@ vim.opt.signcolumn = "yes"
 -- Faster cursor hold events and key sequence timeouts (great for Termux)
 vim.opt.updatetime = 250
 vim.opt.timeoutlen = 400
+
+vim.g.mapleader = " "
+vim.opt.hidden = true
+local map = vim.keymap.set
+map({ "n", "i" }, "<C-s>", "<Cmd>update<CR>", { desc = "Save file" })
+map("n", "<leader>s", "<Cmd>update<CR>", { desc = "Save file" })
+
+-- Termux ships Neovim with a built-in plugin manager (0.12+).
+if not vim.pack then
+  vim.notify("Upgrade Neovim to 0.12+ for the project sidebar", vim.log.levels.WARN)
+  return
+end
+local ok, err = pcall(vim.pack.add, {
+  "https://github.com/Mofiqul/vscode.nvim",
+  "https://github.com/nvim-tree/nvim-web-devicons",
+  "https://github.com/nvim-tree/nvim-tree.lua",
+  "https://github.com/ibhagwan/fzf-lua",
+  "https://github.com/neovim/nvim-lspconfig",
+}, { confirm = false })
+if not ok then
+  vim.notify(tostring(err), vim.log.levels.WARN)
+  return
+end
+
+vim.opt.background = "dark"
+vim.cmd.colorscheme("vscode")
+vim.lsp.enable({ "bashls", "clangd", "lua_ls", "ruff", "ts_ls", "yamlls", "html", "cssls", "jsonls" })
+
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+require("nvim-tree").setup({
+  hijack_directories = { enable = true, auto_open = false },
+  view = {
+    side = "left",
+    width = function() return math.min(32, math.floor(vim.o.columns * 0.32)) end,
+  },
+  update_focused_file = { enable = true },
+  actions = { open_file = { window_picker = { enable = false } } },
+})
+local tree = require("nvim-tree.api").tree
+local function toggle_tree() tree.toggle({ find_file = true }) end
+map("n", "<C-b>", toggle_tree, { desc = "Toggle explorer" })
+map("n", "<leader>e", toggle_tree, { desc = "Toggle explorer" })
+map("n", "<C-p>", "<Cmd>FzfLua files<CR>", { desc = "Quick open" })
+map("n", "<leader>f", "<Cmd>FzfLua files<CR>", { desc = "Quick open" })
+map("n", "<leader>/", "<Cmd>FzfLua live_grep<CR>", { desc = "Search project" })
+map("n", "<leader>b", "<Cmd>FzfLua buffers<CR>", { desc = "Switch file" })
+
+-- Open projects with a sidebar, but keep single-file edits full width.
+vim.api.nvim_create_autocmd("VimEnter", {
+  callback = function(event)
+    if vim.fn.isdirectory(event.file) == 1 then
+      vim.api.nvim_set_current_dir(event.file)
+      vim.bo.bufhidden = "wipe"
+      vim.cmd.enew()
+      tree.open()
+    elseif vim.fn.argc() == 0 and vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) == "" and not vim.bo.modified then
+      tree.open()
+    end
+  end,
+})

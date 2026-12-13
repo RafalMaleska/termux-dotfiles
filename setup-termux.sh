@@ -17,9 +17,9 @@ download() { curl -fsSL --retry 2 --connect-timeout 15 "$@"; }
 install_packages() {
     pkg update -y
     pkg upgrade -y
-    pkg install -y openssh git curl jq chezmoi helix tar gzip coreutils findutils
+    pkg install -y openssh git curl jq chezmoi helix neovim ripgrep fd fzf tar gzip coreutils findutils
     local p
-    for p in neovim ripgrep fd fzf clang make nodejs npm lazygit starship tmux \
+    for p in clang make nodejs npm lazygit starship tmux \
              xz-utils unzip ruff lua-language-server mise; do
         if [[ $(dpkg-query -W -f='${Status}' "$p" 2>/dev/null) != 'install ok installed' ]]; then
             pkg install -y "$p" || warn "Could not install $p"
@@ -163,4 +163,4 @@ termux-reload-settings || warn 'Reopen Termux to reload settings'
 if [[ ${CLONE_REPOS:-1} == 1 ]]; then
     clone_repos || warn 'Could not finish listing GitHub repositories'
 fi
-printf 'Setup complete. Start a new shell with exec bash -l, then try proj and hx.\n'
+printf 'Setup complete. Start a new shell with exec bash -l, then try proj and v .\n'
