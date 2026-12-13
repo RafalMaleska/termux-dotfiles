@@ -41,6 +41,8 @@ Setup upgrades Termux packages, sets global Git identity from your GitHub profil
 and no-reply address, applies `home/` with chezmoi, installs language servers and
 JetBrains Mono Nerd Font, and clones missing public repos into
 `~/projects/GitHub.com/<owner>/`. Existing repositories and fonts are skipped.
+It also installs `tree`, `yq`, `bat`, `rsync`, `eza`, `termux-api`, Go, and the
+Crossplane CLI in `~/go/bin`.
 For limited storage or mobile data, run `CLONE_REPOS=0 bash setup-termux.sh`.
 Select another Nerd Fonts archive with `NERD_FONT=FiraCode` on first install.
 
@@ -141,8 +143,8 @@ ships `install.sh` for Claude Code, Copilot, Cursor and Codex.
 
 Run `proj` and then `v .` to open the project with a left file explorer and
 VS Code's dark theme. The first launch needs internet: Neovim 0.12+ installs
-the theme, icons, nvim-tree, fzf-lua and LSP configs through `vim.pack`.
-Use `v filename` for a full-width edit or `hx` for Helix.
+the theme, icons, nvim-tree, fzf-lua, LSP configs and the codediff plugin
+through `vim.pack`. Use `v filename` for a full-width edit or `hx` for Helix.
 
 | Action | Keys |
 | --- | --- |
@@ -150,7 +152,15 @@ Use `v filename` for a full-width edit or `hx` for Helix.
 | Open file or expand folder / explorer help | `Enter` / `g?` |
 | Move between explorer and editor | `Ctrl+W` then `h` or `l`, or tap the pane |
 | Quick open / search project / switch buffer | `Ctrl+P` or `Space f` / `Space /` / `Space b` |
+| Diff two files | `Space d f`, then type both paths |
+| Git diff explorer | `Space d g` |
+| Next / previous change / close diff | `]c` / `[c` / `q` |
+| Copy change from the other side / push it over | `do` / `dp` |
 | Save / quit all windows | `Ctrl+S` or `Space s` / `:qa` |
+
+For a script or a quick one-off, run `:DiffFiles old.conf new.conf` or
+`nvim -d old.conf new.conf`. The diff opens in a new tab with synced scrolling.
+`codediff.nvim` downloads its Android arm64 diff library on first use.
 
 Use `:checkhealth vim.lsp` to check language servers. To keep Helix as the
 default, add `export EDITOR=hx VISUAL=hx` to `~/.bashrc.local`.
@@ -194,6 +204,7 @@ exit                   # leave the Kubie shell
 `kubectl` and the `k` alias. For a small lab, run k3s
 on a Linux machine and manage it from Termux. Stock unrooted Android generally
 lacks the container runtime and kernel access needed by kind or k3s locally.
+Crossplane's CLI lives in `~/go/bin`; run `xp --help`.
 
 ## Daily shortcuts
 
@@ -206,6 +217,8 @@ lacks the container runtime and kernel access needed by kind or k3s locally.
 | Start or reattach tmux | `t` |
 | Clear screen / exit shell | `c` / `q` |
 | Print PATH entries / update Termux packages | `path` / `pkgup` |
+| List / tree / copy to phone clipboard | `ll` / `lt` / `copy text`, `clip` |
+| Rsync with progress | `rs src/ host:dest/` |
 | Switch Git branch | `gsw branch` |
 | Split side by side / stacked | `Ctrl+B` then `\|` / `-` |
 | Zoom pane / new window / detach | `Ctrl+B` then `z` / `c` / `d` |
@@ -213,8 +226,15 @@ lacks the container runtime and kernel access needed by kind or k3s locally.
 
 On a phone, use stacked panes and zoom the editor while typing. tmux keeps
 detached sessions while its server is alive. Android can still stop background
-processes. For Neovim clipboard integration, install the matching
-[Termux:API app](https://f-droid.org/packages/com.termux.api/) and `pkg install termux-api`.
+processes. Setup installs the `termux-api` command; also install the
+[Termux:API app](https://f-droid.org/packages/com.termux.api/). Then `clip`
+prints the Android clipboard, and `copy text` or `pwd | copy` fills it. Neovim
+uses the same clipboard.
+
+Terminal text size is an app setting, not a dotfile. Pinch out, or press
+`Ctrl+Alt+Plus` with a hardware keyboard. For a persistent size, install
+[Termux:Styling](https://f-droid.org/packages/com.termux.styling/) and pick a
+font size.
 
 Use `hx --health` or `hx --health typescript` to check editor support. Native
 packages provide clangd, Ruff and Lua language tooling; npm supplies Bash, YAML,

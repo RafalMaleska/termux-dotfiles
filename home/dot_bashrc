@@ -1,5 +1,9 @@
 # The Android OpenCode installer puts the executable here.
 case ":$PATH:" in
+    *":$HOME/go/bin:"*) ;;
+    *) export PATH="$HOME/go/bin:$PATH" ;;
+esac
+case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
@@ -39,8 +43,11 @@ alias nv=nvim
 alias oc=opencode
 alias lg=lazygit
 alias t="tmux new-session -A -s main"
-alias ll="ls -la --color=auto"
-alias la="ls -A --color=auto"
+alias ls='eza --icons=auto --group-directories-first'
+alias ll='eza -la --icons=auto --group-directories-first --git'
+alias la='eza -A --icons=auto --group-directories-first'
+alias lt='eza --tree --level=2 --icons=auto'
+alias cat='bat --paging=never'
 alias ..="cd .."
 alias ...="cd ../.."
 alias c="clear"
@@ -59,6 +66,17 @@ proj() {
     cd -- "$root/$target" || return
 }
 alias reload="source ~/.bashrc"
+
+# --- Tool Aliases ---
+alias rs='rsync -avh --progress'
+alias xp='crossplane'
+alias gor='go run .'
+alias got='go test ./...'
+alias gob='go build ./...'
+
+# --- Termux:API ---
+alias clip='termux-clipboard-get'
+alias copy='termux-clipboard-set'
 
 # --- Git Aliases ---
 alias g="git"

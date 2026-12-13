@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo=termux-dotfiles
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/go/bin:$HOME/.local/bin:$PATH"
 mkdir -p "$HOME/.local/bin"
 cd "$HOME"
 tmp=$(mktemp -d)
@@ -17,14 +17,21 @@ download() { curl -fsSL --retry 2 --connect-timeout 15 "$@"; }
 install_packages() {
     pkg update -y
     pkg upgrade -y
-    pkg install -y openssh git curl jq chezmoi helix neovim ripgrep fd fzf tar gzip coreutils findutils
+    pkg install -y openssh git curl jq chezmoi helix neovim ripgrep fd fzf tar gzip coreutils findutils \
+        tree yq bat rsync eza termux-api
     local p
     for p in clang make nodejs npm lazygit starship tmux \
-             xz-utils unzip ruff lua-language-server mise bun; do
+             xz-utils unzip ruff lua-language-server mise bun golang; do
         if [[ $(dpkg-query -W -f='${Status}' "$p" 2>/dev/null) != 'install ok installed' ]]; then
             pkg install -y "$p" || warn "Could not install $p"
         fi
     done
+}
+
+install_crossplane() {
+    command -v crossplane >/dev/null 2>&1 && return
+    go install github.com/crossplane/cli/v2/cmd/crossplane@latest ||
+        warn 'Could not install Crossplane CLI'
 }
 
 github_login() {
@@ -144,6 +151,7 @@ clone_repos() {
 }
 
 install_packages
+install_crossplane
 configure_git
 projects="$HOME/projects/GitHub.com/$github_user"
 mkdir -p "$projects"

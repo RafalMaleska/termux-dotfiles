@@ -51,6 +51,8 @@ local ok, err = pcall(vim.pack.add, {
   "https://github.com/nvim-tree/nvim-tree.lua",
   "https://github.com/ibhagwan/fzf-lua",
   "https://github.com/neovim/nvim-lspconfig",
+  "https://github.com/MunifTanjim/nui.nvim",
+  "https://github.com/esmuellert/codediff.nvim",
 }, { confirm = false })
 if not ok then
   vim.notify(tostring(err), vim.log.levels.WARN)
@@ -80,6 +82,17 @@ map("n", "<C-p>", "<Cmd>FzfLua files<CR>", { desc = "Quick open" })
 map("n", "<leader>f", "<Cmd>FzfLua files<CR>", { desc = "Quick open" })
 map("n", "<leader>/", "<Cmd>FzfLua live_grep<CR>", { desc = "Search project" })
 map("n", "<leader>b", "<Cmd>FzfLua buffers<CR>", { desc = "Switch file" })
+
+-- VSCode-style side-by-side diffs. It downloads an Android arm64 C library on first use.
+map("n", "<leader>df", ":DiffFiles ", { desc = "Diff two files" })
+map("n", "<leader>dg", "<Cmd>CodeDiff<CR>", { desc = "Git diff explorer" })
+vim.api.nvim_create_user_command("DiffFiles", function(opts)
+  if #opts.fargs ~= 2 then
+    vim.notify("Usage: :DiffFiles file1 file2", vim.log.levels.ERROR)
+    return
+  end
+  vim.cmd("CodeDiff file " .. table.concat(vim.tbl_map(vim.fn.fnameescape, opts.fargs), " "))
+end, { nargs = "*", complete = "file", desc = "Diff two files" })
 
 -- Open projects with a sidebar, but keep single-file edits full width.
 vim.api.nvim_create_autocmd("VimEnter", {
